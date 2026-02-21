@@ -2,8 +2,9 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -108,8 +109,13 @@ func registerUserHandlers(mux *http.ServeMux, store *UserStore) {
 	})
 
 	mux.HandleFunc("/users/", func(w http.ResponseWriter, r *http.Request) {
-		var id int
-		if _, err := fmt.Sscanf(r.URL.Path, "/users/%d", &id); err != nil {
+		idStr := strings.TrimPrefix(r.URL.Path, "/users/")
+		if idStr == "" || strings.Contains(idStr, "/") {
+			http.Error(w, "invalid user ID", http.StatusBadRequest)
+			return
+		}
+		id, err := strconv.Atoi(idStr)
+		if err != nil {
 			http.Error(w, "invalid user ID", http.StatusBadRequest)
 			return
 		}
